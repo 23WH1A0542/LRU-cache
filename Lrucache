@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LRU Cache Visualizer</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(52, 152, 219, 0.08);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, #3498db, #2ecc71, #e74c3c, #f39c12);
+        }
+        
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+            background: linear-gradient(90deg, #3498db, #2ecc71);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 1.2rem;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .main-content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        .control-panel {
+            flex: 1;
+            min-width: 320px;
+            background-color: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 8px 20px rgba(52, 152, 219, 0.1);
+            border: 1px solid #e1f0fa;
+        }
+        
+        .visualization {
+            flex: 2;
+            min-width: 320px;
+            background-color: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 8px 20px rgba(52, 152, 219, 0.1);
+            border: 1px solid #e1f0fa;
+        }
+        
+        .section-title {
+            color: #3498db;
+            margin-bottom: 25px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #eaf5ff;
+            font-size: 1.4rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .section-title i {
+            background-color: #eaf5ff;
+            padding: 8px;
+            border-radius: 8px;
+            color: #3498db;
+        }
+        
+        .input-group {
+            margin-bottom: 25px;
+            position: relative;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 1.05rem;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e0e9f2;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s;
+            background-color: #fafcff;
+        }
+        
+        input:focus, select:focus {
+            border-color: #3498db;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+        
+        .btn-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 30px;
+        }
+        
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 15px 24px;
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+            flex: 1;
+            min-width: 150px;
+            box-shadow: 0 4px 8px rgba(52, 152, 219, 0.2);
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(52, 152, 219, 0.3);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, #7f8c8d, #6c7b7d);
+            box-shadow: 0 4px 8px rgba(127, 140, 141, 0.2);
+        }
+        
+        .btn-secondary:hover {
+            box-shadow: 0 6px 12px rgba(127, 140, 141, 0.3);
+        }
+        
+        .cache-visual {
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .cache-container {
+            width: 100%;
+            min-height: 180px;
+            background: linear-gradient(to bottom, #f8fafd, #f0f7ff);
+            border-radius: 12px;
+            padding: 25px;
+            margin-top: 15px;
+            border: 2px dashed #d1e3f5;
+            position: relative;
+        }
+        
+        .cache-items {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 10px;
+        }
+        
+        .cache-item {
+            width: 110px;
+            height: 110px;
+            background: linear-gradient(135deg, #ffffff, #f8fafd);
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border: 3px solid #e0e9f2;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .cache-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .cache-item.most-recent {
+            border-color: #2ecc71;
+            box-shadow: 0 0 20px rgba(46, 204, 113, 0.3);
+            background: linear-gradient(135deg, #ffffff, #f0fdf4);
+        }
+        
+        .cache-item.least-recent {
+            border-color: #e74c3c;
+            background: linear-gradient(135deg, #ffffff, #fdf2f0);
+        }
+        
+        .cache-key {
+            font-weight: bold;
+            font-size: 24px;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+        
+        .cache-value {
+            color: #3498db;
+            margin-top: 5px;
+            font-weight: 600;
+            font-size: 18px;
+        }
+        
+        .cache-status {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            font-size: 10px;
+            padding: 3px 8px;
+            border-radius: 12px;
+            color: white;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+        }
+        
+        .most-recent .cache-status {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+        }
+        
+        .least-recent .cache-status {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+        }
+        
+        .cache-index {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            font-size: 12px;
+            color: #7f8c8d;
+            font-weight: bold;
+            background-color: #f0f7ff;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .cache-legend {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: #555;
+        }
+        
+        .legend-color {
+            width: 16px;
+            height: 16px;
+            border-radius: 4px;
+        }
+        
+        .legend-mru {
+            background-color: #2ecc71;
+        }
+        
+        .legend-lru {
+            background-color: #e74c3c;
+        }
+        
+        .legend-normal {
+            background-color: #e0e9f2;
+        }
+        
+        .cache-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        .stat {
+            text-align: center;
+            background-color: #f8fafd;
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid #eaf5ff;
+            transition: transform 0.3s;
+        }
+        
+        .stat:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #3498db;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            color: #7f8c8d;
+            font-size: 15px;
+            font-weight: 600;
+        }
+        
+        .operations-log {
+            margin-top: 30px;
+            background-color: #f8fafd;
+            border-radius: 10px;
+            padding: 20px;
+            max-height: 250px;
+            overflow-y: auto;
+            border: 2px solid #eaf5ff;
+        }
+        
+        .log-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #eaf5ff;
+        }
+        
+        .log-entry {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eaf5ff;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-left: 4px solid transparent;
+            transition: background-color 0.2s;
+        }
+        
+        .log-entry:hover {
+            background-color: #f0f7ff;
+        }
+        
+        .log-entry.hit {
+            border-left-color: #2ecc71;
+            color: #27ae60;
+        }
+        
+        .log-entry.miss {
+            border-left-color: #e74c3c;
+            color: #c0392b;
+        }
+        
+        .log-entry.add {
+            border-left-color: #3498db;
+            color: #2980b9;
+        }
+        
+        .log-entry.evict {
+            border-left-color: #f39c12;
+            color: #d35400;
+        }
+        
+        .log-icon {
+            font-size: 14px;
+        }
+        
+        .cache-info {
+            margin-top: 30px;
+            background: linear-gradient(135deg, #f0f7ff, #e1f0fa);
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 6px solid #3498db;
+            box-shadow: 0 4px 10px rgba(52, 152, 219, 0.1);
+        }
+        
+        .info-title {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .cache-info p {
+            color: #5a6c7d;
+            line-height: 1.7;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 25px;
+            border-top: 2px solid #eaf5ff;
+            color: #7f8c8d;
+            font-size: 15px;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+            
+            .cache-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+        
+        /* Animation for cache operations */
+        @keyframes highlight {
+            0% { transform: scale(1); box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05); }
+            50% { transform: scale(1.1); box-shadow: 0 10px 25px rgba(52, 152, 219, 0.3); }
+            100% { transform: scale(1); box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05); }
+        }
+        
+        .highlight {
+            animation: highlight 0.7s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .capacity-info {
+            position: absolute;
+            top: 14px;
+            right: 16px;
+            background-color: #eaf5ff;
+            color: #3498db;
+            font-size: 12px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+        
+        .placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 180px;
+            color: #a0b4c5;
+            text-align: center;
+        }
+        
+        .placeholder i {
+            font-size: 40px;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+        
+        .access-animation {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 10px;
+            background-color: #2ecc71;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 10px;
+            opacity: 0;
+            animation: accessAnim 1s ease;
+        }
+        
+        @keyframes accessAnim {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+            50% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(1); }
+        }
+        
+        .status-updated {
+            animation: statusUpdate 1.5s ease;
+        }
+        
+        @keyframes statusUpdate {
+            0% { background-color: #f8fafd; }
+            25% { background-color: #e8f4fd; }
+            50% { background-color: #d8e9fc; }
+            75% { background-color: #e8f4fd; }
+            100% { background-color: #f8fafd; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>LRU Cache Visualizer</h1>
+            <p class="subtitle">Visualize how Least Recently Used (LRU) cache algorithm works in real-time with colorful, animated elements</p>
+        </header>
+        
+        <div class="main-content">
+            <div class="control-panel">
+                <h2 class="section-title"><i class="fas fa-sliders-h"></i> Cache Controls</h2>
+                
+                <div class="input-group">
+                    <label for="cache-capacity">Cache Capacity</label>
+                    <input type="range" id="cache-capacity" min="1" max="8" value="4">
+                    <div class="capacity-info" id="capacity-value">4 items</div>
+                </div>
+                
+                <div class="input-group">
+                    <label for="key-input"><i class="fas fa-key"></i> Key</label>
+                    <input type="text" id="key-input" placeholder="Enter key (e.g., 'A', 'B', 'C')" maxlength="2">
+                </div>
+                
+                <div class="input-group">
+                    <label for="value-input"><i class="fas fa-hashtag"></i> Value</label>
+                    <input type="text" id="value-input" placeholder="Enter value (e.g., '10', '25', '42')">
+                </div>
+                
+                <div class="input-group">
+                    <label for="operation"><i class="fas fa-cogs"></i> Operation</label>
+                    <select id="operation">
+                        <option value="get">Get Value by Key</option>
+                        <option value="put">Put Key-Value Pair</option>
+                    </select>
+                </div>
+                
+                <div class="btn-container">
+                    <button class="btn" id="execute-btn">
+                        <i class="fas fa-play-circle"></i> Execute Operation
+                    </button>
+                    <button class="btn btn-secondary" id="reset-btn">
+                        <i class="fas fa-redo"></i> Reset Cache
+                    </button>
+                </div>
+                
+                <div class="cache-info">
+                    <h3 class="info-title"><i class="fas fa-info-circle"></i> How LRU Cache Works</h3>
+                    <p>The <strong>Least Recently Used (LRU)</strong> cache discards the least recently used items first when the cache reaches its capacity. Each time an item is accessed (get or put), it becomes the most recently used. When the cache is full and a new item needs to be added, the least recently used item is evicted.</p>
+                </div>
+            </div>
+            
+            <div class="visualization">
+                <h2 class="section-title"><i class="fas fa-eye"></i> Cache Visualization</h2>
+                
+                <div class="cache-visual">
+                    <div class="cache-container">
+                        <div class="cache-items" id="cache-items">
+                            <!-- Cache items will be dynamically added here -->
+                            <div class="placeholder">
+                                <i class="fas fa-database"></i>
+                                <p>Cache is empty. Add items using the control panel.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="cache-legend">
+                            <div class="legend-item">
+                                <div class="legend-color legend-mru"></div>
+                                <span>Most Recently Used (MRU)</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color legend-lru"></div>
+                                <span>Least Recently Used (LRU)</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color legend-normal"></div>
+                                <span>Regular Cache Item</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="cache-stats">
+                        <div class="stat">
+                            <div class="stat-value" id="cache-size">0</div>
+                            <div class="stat-label">Current Size</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value" id="cache-hits">0</div>
+                            <div class="stat-label">Cache Hits</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value" id="cache-misses">0</div>
+                            <div class="stat-label">Cache Misses</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value" id="cache-evictions">0</div>
+                            <div class="stat-label">Evictions</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <h3 class="section-title"><i class="fas fa-history"></i> Operations Log</h3>
+                <div class="operations-log" id="operations-log">
+                    <div class="log-header">
+                        <span><strong>Recent Operations</strong></span>
+                        <span id="log-count">1 log entry</span>
+                    </div>
+                    <div class="log-entry add fade-in">
+                        <i class="fas fa-plus-circle log-icon"></i>
+                        Cache initialized with capacity: 4
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>LRU Cache Visualizer | Created for educational purposes | Visualizes the Least Recently Used caching algorithm</p>
+        </div>
+    </div>
+
+    <script>
+        // Fixed LRU Cache Implementation
+        class LRUCache {
+            constructor(capacity) {
+                this.capacity = capacity;
+                this.cache = new Map(); // Using Map preserves insertion order
+                this.hits = 0;
+                this.misses = 0;
+                this.evictions = 0;
+            }
+            
+            // Get value for key and mark as most recently used
+            get(key) {
+                if (this.cache.has(key)) {
+                    // Remove and re-add to make it most recently used
+                    const value = this.cache.get(key);
+                    this.cache.delete(key);
+                    this.cache.set(key, value);
+                    this.hits++;
+                    return value;
+                } else {
+                    this.misses++;
+                    return null;
+                }
+            }
+            
+            // Put key-value pair and mark as most recently used
+            put(key, value) {
+                // If key already exists, remove it first
+                if (this.cache.has(key)) {
+                    this.cache.delete(key);
+                } 
+                // If cache is full, remove least recently used (first item)
+                else if (this.cache.size >= this.capacity) {
+                    // Get the first key (least recently used)
+                    const lruKey = this.cache.keys().next().value;
+                    this.cache.delete(lruKey);
+                    this.evictions++;
+                }
+                
+                // Add the new key-value pair (becomes most recently used)
+                this.cache.set(key, value);
+            }
+            
+            getSize() {
+                return this.cache.size;
+            }
+            
+            // Get entries in order from most recent to least recent
+            getEntries() {
+                // Convert Map to array and reverse to show most recent first
+                return Array.from(this.cache.entries()).reverse();
+            }
+            
+            clear() {
+                this.cache.clear();
+                this.hits = 0;
+                this.misses = 0;
+                this.evictions = 0;
+            }
+        }
+        
+        // DOM Elements
+        const cacheCapacityInput = document.getElementById('cache-capacity');
+        const capacityValue = document.getElementById('capacity-value');
+        const keyInput = document.getElementById('key-input');
+        const valueInput = document.getElementById('value-input');
+        const operationSelect = document.getElementById('operation');
+        const executeBtn = document.getElementById('execute-btn');
+        const resetBtn = document.getElementById('reset-btn');
+        const cacheItemsContainer = document.getElementById('cache-items');
+        const cacheSizeElement = document.getElementById('cache-size');
+        const cacheHitsElement = document.getElementById('cache-hits');
+        const cacheMissesElement = document.getElementById('cache-misses');
+        const cacheEvictionsElement = document.getElementById('cache-evictions');
+        const operationsLog = document.getElementById('operations-log');
+        const logCount = document.getElementById('log-count');
+        
+        // Initialize LRU Cache
+        let lruCache = new LRUCache(parseInt(cacheCapacityInput.value));
+        
+        // Update capacity display
+        function updateCapacityDisplay() {
+            capacityValue.textContent = `${cacheCapacityInput.value} items`;
+        }
+        
+        // Update the visualization
+        function updateVisualization(highlightedKey = null) {
+            const entries = lruCache.getEntries();
+            cacheItemsContainer.innerHTML = '';
+            
+            if (entries.length === 0) {
+                cacheItemsContainer.innerHTML = `
+                    <div class="placeholder">
+                        <i class="fas fa-database"></i>
+                        <p>Cache is empty. Add items using the control panel.</p>
+                    </div>
+                `;
+            } else {
+                // Most recent is the first item in the array (since we reversed)
+                entries.forEach(([key, value], index) => {
+                    const isMostRecent = index === 0;
+                    const isLeastRecent = index === entries.length - 1;
+                    
+                    const cacheItem = document.createElement('div');
+                    cacheItem.className = 'cache-item fade-in';
+                    if (isMostRecent) cacheItem.classList.add('most-recent');
+                    if (isLeastRecent && entries.length > 1) cacheItem.classList.add('least-recent');
+                    
+                    // Add highlight animation if this is the key that was just accessed
+                    if (key === highlightedKey) {
+                        cacheItem.classList.add('highlight');
+                        
+                        // Add access animation
+                        const accessAnim = document.createElement('div');
+                        accessAnim.className = 'access-animation';
+                        accessAnim.textContent = 'ACCESSED';
+                        cacheItem.appendChild(accessAnim);
+                        
+                        // Remove animation after it completes
+                        setTimeout(() => {
+                            if (cacheItem.contains(accessAnim)) {
+                                cacheItem.removeChild(accessAnim);
+                            }
+                        }, 1000);
+                    }
+                    
+                    cacheItem.innerHTML = `
+                        <div class="cache-index">${index + 1}</div>
+                        <div class="cache-key">${key}</div>
+                        <div class="cache-value">${value}</div>
+                        ${isMostRecent ? '<div class="cache-status">MRU</div>' : ''}
+                        ${isLeastRecent && entries.length > 1 ? '<div class="cache-status">LRU</div>' : ''}
+                    `;
+                    
+                    cacheItemsContainer.appendChild(cacheItem);
+                });
+            }
+            
+            // Update stats with animation
+            const oldSize = parseInt(cacheSizeElement.textContent);
+            const oldHits = parseInt(cacheHitsElement.textContent);
+            const oldMisses = parseInt(cacheMissesElement.textContent);
+            const oldEvictions = parseInt(cacheEvictionsElement.textContent);
+            
+            cacheSizeElement.textContent = lruCache.getSize();
+            cacheHitsElement.textContent = lruCache.hits;
+            cacheMissesElement.textContent = lruCache.misses;
+            cacheEvictionsElement.textContent = lruCache.evictions;
+            
+            // Animate stat changes if they've increased
+            if (oldSize < lruCache.getSize()) cacheSizeElement.classList.add('highlight');
+            if (oldHits < lruCache.hits) cacheHitsElement.classList.add('highlight');
+            if (oldMisses < lruCache.misses) cacheMissesElement.classList.add('highlight');
+            if (oldEvictions < lruCache.evictions) cacheEvictionsElement.classList.add('highlight');
+            
+            // Remove highlight classes after animation
+            setTimeout(() => {
+                cacheSizeElement.classList.remove('highlight');
+                cacheHitsElement.classList.remove('highlight');
+                cacheMissesElement.classList.remove('highlight');
+                cacheEvictionsElement.classList.remove('highlight');
+            }, 700);
+        }
+        
+        // Add log entry
+        function addLogEntry(message, type = '') {
+            const logEntry = document.createElement('div');
+            logEntry.className = `log-entry ${type} fade-in`;
+            
+            let iconClass = 'fas fa-info-circle';
+            if (type === 'hit') iconClass = 'fas fa-check-circle';
+            else if (type === 'miss') iconClass = 'fas fa-times-circle';
+            else if (type === 'add') iconClass = 'fas fa-plus-circle';
+            else if (type === 'evict') iconClass = 'fas fa-trash-alt';
+            
+            logEntry.innerHTML = `
+                <i class="${iconClass} log-icon"></i>
+                [${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit', second:'2-digit'})}] ${message}
+            `;
+            
+            operationsLog.appendChild(logEntry);
+            operationsLog.scrollTop = operationsLog.scrollHeight;
+            
+            // Update log count
+            const logEntries = operationsLog.querySelectorAll('.log-entry');
+            logCount.textContent = `${logEntries.length} log ${logEntries.length === 1 ? 'entry' : 'entries'}`;
+            
+            // Highlight log header when new entry is added
+            operationsLog.querySelector('.log-header').classList.add('status-updated');
+            setTimeout(() => {
+                operationsLog.querySelector('.log-header').classList.remove('status-updated');
+            }, 1500);
+        }
+        
+        // Execute operation
+        function executeOperation() {
+            const key = keyInput.value.trim().toUpperCase();
+            const value = valueInput.value.trim();
+            const operation = operationSelect.value;
+            
+            if (!key) {
+                alert('Please enter a key');
+                return;
+            }
+            
+            if (operation === 'put' && !value) {
+                alert('Please enter a value for put operation');
+                return;
+            }
+            
+            if (operation === 'get') {
+                const result = lruCache.get(key);
+                if (result !== null) {
+                    addLogEntry(`GET "${key}" → HIT (value: ${result})`, 'hit');
+                    updateVisualization(key);
+                } else {
+                    addLogEntry(`GET "${key}" → MISS (key not in cache)`, 'miss');
+                    updateVisualization();
+                }
+            } else if (operation === 'put') {
+                const previousSize = lruCache.getSize();
+                const hadKey = lruCache.cache.has(key);
+                
+                // Check if we'll need to evict
+                const willEvict = !hadKey && previousSize >= lruCache.capacity;
+                let evictedKey = null;
+                
+                if (willEvict) {
+                    // Get the key that will be evicted
+                    evictedKey = lruCache.cache.keys().next().value;
+                }
+                
+                lruCache.put(key, value);
+                
+                if (hadKey) {
+                    addLogEntry(`PUT "${key}":${value} → UPDATED existing key`, 'add');
+                } else if (willEvict) {
+                    addLogEntry(`PUT "${key}":${value} → EVICTED "${evictedKey}" (LRU)`, 'evict');
+                } else {
+                    addLogEntry(`PUT "${key}":${value} → ADDED to cache`, 'add');
+                }
+                
+                updateVisualization(key);
+            }
+            
+            // Clear inputs
+            keyInput.value = '';
+            valueInput.value = '';
+            keyInput.focus();
+        }
+        
+        // Reset cache
+        function resetCache() {
+            lruCache = new LRUCache(parseInt(cacheCapacityInput.value));
+            updateVisualization();
+            operationsLog.innerHTML = `
+                <div class="log-header">
+                    <span><strong>Recent Operations</strong></span>
+                    <span id="log-count">1 log entry</span>
+                </div>
+                <div class="log-entry add fade-in">
+                    <i class="fas fa-plus-circle log-icon"></i>
+                    Cache initialized with capacity: ${lruCache.capacity}
+                </div>
+            `;
+            logCount.textContent = '1 log entry';
+        }
+        
+        // Update cache capacity
+        function updateCacheCapacity() {
+            const newCapacity = parseInt(cacheCapacityInput.value);
+            updateCapacityDisplay();
+            
+            if (newCapacity < 1) {
+                cacheCapacityInput.value = 1;
+                return;
+            }
+            
+            if (newCapacity > 8) {
+                cacheCapacityInput.value = 8;
+                return;
+            }
+            
+            // If capacity is reduced and current size exceeds new capacity,
+            // we need to evict LRU items
+            if (lruCache.getSize() > newCapacity) {
+                // We need to keep only the most recent items
+                const entries = lruCache.getEntries(); // Already sorted most recent first
+                const itemsToKeep = entries.slice(0, newCapacity);
+                
+                // Create new cache with only the kept items
+                const newCache = new LRUCache(newCapacity);
+                itemsToKeep.forEach(([key, value]) => {
+                    newCache.put(key, value);
+                });
+                
+                // Transfer stats
+                newCache.hits = lruCache.hits;
+                newCache.misses = lruCache.misses;
+                newCache.evictions = lruCache.evictions + (entries.length - newCapacity);
+                
+                lruCache = newCache;
+                addLogEntry(`Cache capacity reduced to ${newCapacity}, evicted ${entries.length - newCapacity} items`, 'evict');
+            } else {
+                lruCache.capacity = newCapacity;
+            }
+            
+            updateVisualization();
+        }
+        
+        // Initialize with some example data
+        function initializeWithExamples() {
+            // Add initial example data
+            const examples = [
+                {key: 'A', value: 10},
+                {key: 'B', value: 25},
+                {key: 'C', value: 42},
+                {key: 'D', value: 18}
+            ];
+            
+            examples.forEach(item => {
+                lruCache.put(item.key, item.value);
+                addLogEntry(`PUT "${item.key}":${item.value} → ADDED to cache`, 'add');
+            });
+            
+            // Access one to demonstrate MRU change
+            lruCache.get('B');
+            addLogEntry(`GET "B" → HIT (value: 25)`, 'hit');
+            
+            updateVisualization();
+        }
+        
+        // Event Listeners
+        executeBtn.addEventListener('click', executeOperation);
+        resetBtn.addEventListener('click', resetCache);
+        cacheCapacityInput.addEventListener('input', updateCacheCapacity);
+        
+        // Allow Enter key to execute operation
+        keyInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') executeOperation();
+        });
+        
+        valueInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') executeOperation();
+        });
+        
+        // Add some random key suggestions
+        keyInput.addEventListener('focus', () => {
+            const suggestions = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+            if (!keyInput.value) {
+                keyInput.placeholder = `Try: ${suggestions[Math.floor(Math.random() * suggestions.length)]}`;
+            }
+        });
+        
+        // Auto-select operation based on input focus
+        keyInput.addEventListener('focus', () => {
+            if (keyInput.value && !valueInput.value) {
+                operationSelect.value = 'get';
+            }
+        });
+        
+        valueInput.addEventListener('focus', () => {
+            if (keyInput.value) {
+                operationSelect.value = 'put';
+            }
+        });
+        
+        // Initialize
+        updateCapacityDisplay();
+        updateVisualization();
+        initializeWithExamples();
+        
+        // Add demonstration instructions
+        setTimeout(() => {
+            addLogEntry('💡 Try: 1) GET "A" 2) PUT "E":99 3) GET "C"', '');
+        }, 1000);
+    </script>
+</body>
+</html>
